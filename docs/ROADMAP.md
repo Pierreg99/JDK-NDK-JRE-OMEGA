@@ -53,10 +53,10 @@ A = authored (verification or completion may still be pending); P = planned. No 
 ## 5. Classfile
 - 041 [A] constant pool — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 042 [A] class header — evidence: Wave 02 restricted implementation or test authored; acceptance pending
-- 043 [P] field table — evidence: not implemented
+- 043 [A] field table — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 044 [A] method table — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 045 [A] Code attributes — evidence: Wave 02 restricted implementation or test authored; acceptance pending
-- 046 [P] StackMapTable — evidence: not implemented
+- 046 [A] StackMapTable — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 047 [P] annotations — evidence: not implemented
 - 048 [P] module attributes — evidence: not implemented
 - 049 [A] classfile emission — evidence: Wave 02 restricted implementation or test authored; acceptance pending
@@ -76,9 +76,9 @@ A = authored (verification or completion may still be pending); P = planned. No 
 
 ## 7. Memory
 - 061 [A] heap allocator — evidence: Wave 03 restricted work authored; acceptance pending
-- 062 [P] object layout — evidence: not implemented
-- 063 [P] roots — evidence: not implemented
-- 064 [P] mark sweep — evidence: not implemented
+- 062 [A] object layout — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 063 [A] roots — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 064 [A] mark sweep — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 065 [P] generational GC — evidence: not implemented
 - 066 [P] barriers — evidence: not implemented
 - 067 [P] weak references — evidence: not implemented
@@ -113,7 +113,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 ## 10. Native frontend
 - 091 [A] C lexer — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 092 [A] C parser — evidence: Wave 02 restricted implementation or test authored; acceptance pending
-- 093 [P] C type system — evidence: not implemented
+- 093 [A] C type system — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 094 [A] C IR lowering — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 095 [P] C preprocessor — evidence: not implemented
 - 096 [P] C++ parser research — evidence: not implemented
@@ -127,7 +127,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 102 [A] machine-code fixtures — evidence: bootstrap source or documentation; acceptance pending
 - 103 [A] x86-64 execution harness — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 104 [P] register allocation — evidence: not implemented
-- 105 [P] AArch64 — evidence: not implemented
+- 105 [A] AArch64 — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 106 [P] ARMv7 — evidence: not implemented
 - 107 [P] x86 — evidence: not implemented
 - 108 [P] RISC-V — evidence: not implemented

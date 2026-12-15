@@ -18,3 +18,8 @@ EN: ET_REL contains sections and a global function symbol; system linker is a te
 EN: frame locals and operand stacks are distinct; branch targets must land on instruction boundaries. DE: Lokale Variablen und Operandenstapel sind getrennt; Sprungziele müssen auf Befehlsgrenzen liegen. Exercise: compile a loop using javac and compare class-run with the JVM.
 ## 08 Relocations / Relokationen
 EN: PC32 writes S + A - P into a signed 32-bit field; the canonical entry object calls omega_value. DE: PC32 schreibt S + A - P in ein vorzeichenbehaftetes 32-Bit-Feld. Compare readelf output and execute only fixed test fixtures.
+
+## 09 Heap / Heap-Verwaltung
+EN: integer-only object slots can be reclaimed when absent from roots at a safe point. DE: Objekte mit Ganzzahlfeldern können ohne erreichbare Wurzel am Safepoint freigegeben werden. This is not a full tracing collector.
+## 10 Multi-object linking / Mehrdatei-Linken
+EN: resolve global names before applying PC-relative relocations. DE: Globale Symbole vor PC-relativen Relokationen auflösen. Exercise: compare a three-object executable with the system linker.

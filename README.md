@@ -43,3 +43,6 @@ cargo run --locked -- elf-entry entry.o
 cargo run --locked -- elf-link entry.o demo.o demo.elf
 ```
 The independent linker emits a restricted Linux x86-64 static ELF; only execute trusted outputs. See [Wave 03](docs/WAVE-03.md) for precise limitations and verified Wave 02 results.
+
+## Wave 04 / Runtime and linker
+See [Wave 04 scope and evidence](docs/WAVE-04.md). New commands: c-run, native-aarch64, elf-link-many. AArch64 output is raw machine code; no native execution claim. Only trusted generated ELF files should be executed.

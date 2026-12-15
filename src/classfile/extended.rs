@@ -1,12 +1,13 @@
 //! Bounded direct execution of selected JVM instructions, not a JVM verifier.
 use super::*;
-use std::collections::BTreeMap;
+#[path = "stackmap.rs"] mod stackmap;
+use crate::heap::{Heap,Kind};
 #[derive(Clone, Copy, Debug)]
-enum Ins { Push(i32), Load(usize), Store(usize), Inc(usize,i32), Math(u8), Neg, Jump(usize), If(u8,usize), Call(usize), Ret, New, Dup, Init, ALoad(usize), AStore(usize), Null, IfNull(bool,usize), Pop }
+enum Ins { Push(i32), Load(usize), Store(usize), Inc(usize,i32), Math(u8), Neg, Jump(usize), If(u8,usize), Call(usize), Ret, New(bool), Dup, Init(bool), Get(usize), Put(usize), ALoad(usize), AStore(usize), Null, IfNull(bool,usize), Pop }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Val { Int(i32), Ref(usize), Null }
-struct Method { name:String, desc:String, args:usize, max:usize, locals:usize, code:Vec<u8> }
-struct Program { methods:Vec<Method>, ins:Vec<Vec<(usize,Ins)>>, entry:usize }
+struct Method { name:String, desc:String, args:usize, max:usize, locals:usize, code:Vec<u8>, frames:Vec<usize> }
+struct Program { methods:Vec<Method>, ins:Vec<Vec<(usize,Ins)>>, entry:usize, fields:usize }
 fn args(desc:&str)->Result<usize>{
     let s=desc.strip_prefix('(').and_then(|s|s.strip_suffix(")I")).ok_or("only integer static methods supported")?;
     if s.len()>8 || !s.bytes().all(|b|b==b'I'){return Err("unsupported method descriptor".into());} Ok(s.len())
@@ -17,7 +18,7 @@ fn method_ref<'a>(cp:&'a [Cp],i:u16)->Result<(&'a str,&'a str,&'a str)>{
     }
     Err("invalid method reference".into())
 }
-fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method])->Result<Vec<(usize,Ins)>>{
+fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method], fields:&[String], own_ctor:bool)->Result<Vec<(usize,Ins)>>{
     let mut r=Reader::new(&m.code); let mut out=Vec::new();
     while !r.done(){
         let pc=r.pos; let tag=r.u1()?;
@@ -47,8 +48,15 @@ fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method])->Result<Vec<(usize
                 if c!=owner {return Err("external static call unsupported".into());}
                 Ins::Call(methods.iter().position(|m|m.name==n && m.desc==d).ok_or("missing static method")?)
             }
-            0xbb=>{if class(cp,r.u2()?)?!="java/lang/Object"{return Err("only Object allocation supported".into());} Ins::New}
-            0xb7=>{if method_ref(cp,r.u2()?)?!=("java/lang/Object","<init>","()V"){return Err("unsupported constructor call".into());} Ins::Init}
+            0xbb=>{let c=class(cp,r.u2()?)?;if c=="java/lang/Object"{Ins::New(false)}else if c==owner&&own_ctor{Ins::New(true)}else{return Err("unsupported allocation class".into());}}
+            0xb7=>{let (c,n,d)=method_ref(cp,r.u2()?)?;if n!="<init>"||d!="()V"{return Err("unsupported constructor".into());}if c=="java/lang/Object"{Ins::Init(false)}else if c==owner&&own_ctor{Ins::Init(true)}else{return Err("unsupported constructor".into());}}
+            0xb4|0xb5=>{
+                let idx=r.u2()?;let (c,p)=match entry(cp,idx)?{Cp::Field(c,p)=>(*c,*p),_=>return Err("not a field reference".into())};
+                let (n,d)=match entry(cp,p)?{Cp::Pair(n,d)=>(utf(cp,*n)?,utf(cp,*d)?),_=>return Err("bad field pair".into())};
+                if class(cp,c)?!=owner||d!="I"{return Err("unsupported field".into());}
+                let i=fields.iter().position(|f|f==n).ok_or("unknown field")?;
+                if tag==0xb4{Ins::Get(i)}else{Ins::Put(i)}
+            }
             _=>return Err(format!("unsupported extended JVM opcode {tag:#x}")),
         };
         match op {
@@ -62,6 +70,7 @@ fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method])->Result<Vec<(usize
             if out.binary_search_by_key(&t,|x|x.0).is_err(){return Err("branch into instruction operand".into());}
         }
     }
+    for t in &m.frames {if out.binary_search_by_key(t,|x|x.0).is_err(){return Err("stackmap frame inside instruction".into());}}
     Ok(out)
 }
 fn parse(data:&[u8])->Result<Program>{
@@ -71,7 +80,13 @@ fn parse(data:&[u8])->Result<Program>{
     let cp=pool(&mut r)?;
     let flags=r.u2()?; if flags&!0x0031!=0 || flags&1==0{return Err("unsupported class flags".into());}
     let owner=class(&cp,r.u2()?)?;
-    if class(&cp,r.u2()?)?!="java/lang/Object" || r.u2()?!=0 || r.u2()?!=0{return Err("unsupported superclass/interfaces/fields".into());}
+    if class(&cp,r.u2()?)?!="java/lang/Object" || r.u2()?!=0{return Err("unsupported superclass/interfaces".into());}
+    let field_count=r.u2()?;if field_count>64{return Err("field limit".into());}
+    let mut fields=Vec::<String>::new();
+    for _ in 0..field_count {let flags=r.u2()?;let n=utf(&cp,r.u2()?)?;let d=utf(&cp,r.u2()?)?;
+        if ![0,1,2,4].contains(&flags)||d!="I"||fields.iter().any(|f|f==n){return Err("unsupported instance field".into());}
+        if r.u2()?!=0{return Err("field attributes unsupported".into());}fields.push(n.into());
+    }
     let count=r.u2()?; if !(1..=64).contains(&count){return Err("method limit".into());}
     let mut methods:Vec<Method>=Vec::new(); let mut ctor=false;
     for _ in 0..count {
@@ -88,26 +103,30 @@ fn parse(data:&[u8])->Result<Program>{
             if max>256||locals>256||locals<argc||len==0||len>8192{return Err("frame/code limit".into());}
             let code=c.take(len)?;
             if c.u2()?!=0{return Err("exception handlers unsupported".into());}
-            attrs(&mut c,&cp)?;if !c.done(){return Err("trailing Code bytes".into());}
+            let mut frames=Vec::new();let mut seen=false;
+            for _ in 0..c.u2()? {let n=utf(&cp,c.u2()?)?;let len=c.u4()? as usize;let data=c.take(len)?;
+                if n=="StackMapTable"{if seen{return Err("duplicate StackMapTable".into());}seen=true;frames=stackmap::check(data,&cp,code,if is_ctor{1}else{argc},locals,max)?;}
+            }
+            if !c.done(){return Err("trailing Code bytes".into());}
             if is_ctor {
                 if max!=1||locals!=1||len!=5||code[0]!=0x2a||code[1]!=0xb7||code[4]!=0xb1||
                     method_ref(&cp,u16::from_be_bytes([code[2],code[3]]))?!=("java/lang/Object","<init>","()V"){return Err("unsupported constructor body".into());}
-            } else {methods.push(Method{name:name.into(),desc:desc.into(),args:argc,max,locals,code:code.to_vec()});}
+            } else {methods.push(Method{name:name.into(),desc:desc.into(),args:argc,max,locals,code:code.to_vec(),frames});}
         }
         if !found{return Err("missing Code".into());}
     }
     attrs(&mut r,&cp)?;if !r.done(){return Err("trailing class bytes".into());}
     let entry=methods.iter().position(|m|m.name=="value"&&m.desc=="()I").ok_or("missing value()I")?;
-    let ins=methods.iter().map(|m|decode(m,&cp,owner,&methods)).collect::<Result<Vec<_>>>()?;
-    Ok(Program{methods,ins,entry})
+    let ins=methods.iter().map(|m|decode(m,&cp,owner,&methods,&fields,ctor)).collect::<Result<Vec<_>>>()?;
+    Ok(Program{methods,ins,entry,fields:fields.len()})
 }
 fn pop(s:&mut Vec<Val>)->Result<Val>{s.pop().ok_or_else(||"stack underflow".into())}
 fn int(v:Val)->Result<i32>{if let Val::Int(n)=v{Ok(n)}else{Err("expected int".into())}}
-fn reference(v:Val,heap:&[bool])->Result<Val>{
-    match v {Val::Null=>Ok(v),Val::Ref(i) if heap.get(i)==Some(&true)=>Ok(v),_=>Err("expected initialized reference".into())}
+fn reference(v:Val,heap:&Heap)->Result<Val>{
+    match v {Val::Null=>Ok(v),Val::Ref(i) if heap.initialized(i)=>Ok(v),_=>Err("expected initialized reference".into())}
 }
 fn compare(tag:u8,a:i32,b:i32)->bool{match tag{0=>a==b,1=>a!=b,2=>a<b,3=>a>=b,4=>a>b,5=>a<=b,_=>false}}
-fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Vec<bool>,depth:usize)->Result<i32>{
+fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Heap,depth:usize)->Result<i32>{
     if depth>=32{return Err("call depth limit".into());}
     let m=&p.methods[index];let ins=&p.ins[index];
     if argv.len()!=m.args{return Err("argument count".into());}
@@ -130,9 +149,18 @@ fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Vec<bool>,de
             Ins::If(tag,t)=>{let b=int(pop(&mut s)?)?;let yes=if tag<=0x9e{compare(tag-0x99,b,0)}else{compare(tag-0x9f,int(pop(&mut s)?)?,b)};if yes{jump=Some(t);}}
             Ins::IfNull(is_null,t)=>{let v=reference(pop(&mut s)?,heap)?;if (v==Val::Null)==is_null{jump=Some(t);}}
             Ins::Call(i)=>{let mut a=Vec::new();for _ in 0..p.methods[i].args{a.push(int(pop(&mut s)?)?);}a.reverse();let n=run(p,i,a,fuel,heap,depth+1)?;s.push(Val::Int(n));}
-            Ins::New=>{if heap.len()>=1024{return Err("allocation limit".into());}let id=heap.len();heap.push(false);s.push(Val::Ref(id));}
+            Ins::New(own)=>{
+                // Nested callers may retain references. Only collect at top-level safe points.
+                if depth==0 && heap.live()>=768 {
+                    let roots=locals.iter().flatten().chain(s.iter()).filter_map(|v|if let Val::Ref(i)=v{Some(*i)}else{None}).collect::<Vec<_>>();
+                    heap.collect(&roots);
+                }
+                let id=heap.allocate(if own{Kind::Owner}else{Kind::Object},if own{p.fields}else{0})?;s.push(Val::Ref(id));
+            }
             Ins::Dup=>s.push(*s.last().ok_or("stack underflow")?),
-            Ins::Init=>{if let Val::Ref(i)=pop(&mut s)?{let state=heap.get_mut(i).ok_or("bad object handle")?;if *state{return Err("duplicate initialization".into());}*state=true;}else{return Err("constructor requires object".into());}}
+            Ins::Init(own)=>{if let Val::Ref(i)=pop(&mut s)?{heap.init(i,if own{Kind::Owner}else{Kind::Object})?;}else{return Err("constructor requires object".into());}}
+            Ins::Get(f)=>{if let Val::Ref(i)=pop(&mut s)?{s.push(Val::Int(heap.get(i,f)?));}else{return Err("null or invalid field receiver".into());}}
+            Ins::Put(f)=>{let n=int(pop(&mut s)?)?;if let Val::Ref(i)=pop(&mut s)?{heap.put(i,f,n)?;}else{return Err("null or invalid field receiver".into());}}
             Ins::Pop=>{let v=pop(&mut s)?;if let Val::Ref(_)=v{reference(v,heap)?;}}
             Ins::Ret=>{let n=int(pop(&mut s)?)?;if !s.is_empty(){return Err("nonempty return stack".into());}return Ok(n);}
         }
@@ -141,5 +169,5 @@ fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Vec<bool>,de
     }
 }
 pub fn execute(data:&[u8])->Result<i32>{
-    let p=parse(data)?;let mut fuel=100_000;let mut heap=Vec::new();run(&p,p.entry,Vec::new(),&mut fuel,&mut heap,0)
+    let p=parse(data)?;let mut fuel=100_000;let mut heap=Heap::new();run(&p,p.entry,Vec::new(),&mut fuel,&mut heap,0)
 }

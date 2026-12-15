@@ -40,3 +40,6 @@ fn value_object(code:&[u8])->Vec<u8>{
 
 mod link;
 pub use link::{entry_object,link};
+
+mod multi;
+pub use multi::link_many;

@@ -9,3 +9,6 @@ pub type Result<T> = std::result::Result<T, String>;
 pub mod classfile;
 pub mod elf;
 pub mod cfront;
+
+pub mod heap;
+pub mod c_runtime;

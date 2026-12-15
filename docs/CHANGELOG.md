@@ -13,3 +13,8 @@
 - Wave 02 verified: 11 Rust tests on Linux/Windows/macOS and nine Linux differential cases.
 - Direct bounded JVM interpreter with locals, branches, static calls and restricted Object handles; C local constants; PC32 relocation and independent canonical ELF linker.
 - Three new Rust tests and six Linux differential checks authored; execution pending.
+
+## Wave 04 — authored
+- Wave 03 verified on all three platforms (14 Rust tests each; 15 Linux differential checks).
+- Integer instance fields, bounded heap and root sweep, structural StackMapTable validation, runtime C locals, multi-object ELF linker and raw AArch64 emitter.
+- Four Rust tests and three Linux differential groups added; pending execution.
