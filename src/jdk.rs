@@ -14,7 +14,7 @@ pub(crate) fn tokenize(src: &str) -> Result<Vec<&str>> {
             while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_') { i += 1; }
         } else if bytes[start].is_ascii_digit() {
             while i < bytes.len() && bytes[i].is_ascii_digit() { i += 1; }
-        } else if !b"{}();+-*".contains(&bytes[start]) {
+        } else if !b"{}();+-*=".contains(&bytes[start]) {
             return Err(format!("unsupported character at {start}"));
         }
         out.push(&src[start..i]);

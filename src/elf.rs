@@ -1,4 +1,4 @@
-//! ELF64 little-endian ET_REL for Linux/System V x86-64. No relocations or linker.
+//! ELF64 little-endian ET_REL for Linux/System V x86-64. See link module for limited relocations.
 use crate::{ndk, Result};
 fn p16(b:&mut [u8],o:usize,n:u16){b[o..o+2].copy_from_slice(&n.to_le_bytes());}
 fn p32(b:&mut [u8],o:usize,n:u32){b[o..o+4].copy_from_slice(&n.to_le_bytes());}
@@ -13,7 +13,10 @@ fn section(name:u32,kind:u32,flags:u64,off:u64,size:u64,link:u32,info:u32,align:
 }
 pub fn emit(ombc:&[u8])->Result<Vec<u8>> {
     let code=ndk::emit_x86_64(ombc)?;
-    let mut b=vec![0;64]; let text=append(&mut b,&code,16);
+    Ok(value_object(&code))
+}
+fn value_object(code:&[u8])->Vec<u8>{
+    let mut b=vec![0;64]; let text=append(&mut b,code,16);
     let mut symbols=[0;48]; p32(&mut symbols,24,1); symbols[28]=0x12; p16(&mut symbols,30,1);
     p64(&mut symbols,40,code.len() as u64);
     let sym=append(&mut b,&symbols,8);
@@ -32,5 +35,8 @@ pub fn emit(ombc:&[u8])->Result<Vec<u8>> {
     b[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
     p16(&mut b,16,1);p16(&mut b,18,62);p32(&mut b,20,1);
     p64(&mut b,40,shoff);p16(&mut b,52,64);p16(&mut b,58,64);p16(&mut b,60,6);p16(&mut b,62,4);
-    Ok(b)
+    b
 }
+
+mod link;
+pub use link::{entry_object,link};

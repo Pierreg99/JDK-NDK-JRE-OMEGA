@@ -13,3 +13,8 @@ EN: OMBC is not JVM class format. DE: OMBC ist kein JVM-Classfile. Study JVMS ch
 EN: big-endian constant pool references and Code attributes translate bounded JVM integer operations to OMBC. DE: Big-Endian-Konstantenpool und Code-Attribute übersetzen begrenzte JVM-Ganzzahlbefehle in OMBC. Exercise: emit Demo.class and inspect it with javap -verbose; compare JVM and OMBC results.
 ## 06 ELF / Native Objekte
 EN: ET_REL contains sections and a global function symbol; system linker is a test oracle. DE: ET_REL enthält Sektionen und ein globales Funktionssymbol; der Systemlinker dient als Testreferenz. Exercise: run the Linux differential suite; inspect demo.o with readelf -a. No custom linker yet.
+
+## 07 JVM frames / JVM-Frames
+EN: frame locals and operand stacks are distinct; branch targets must land on instruction boundaries. DE: Lokale Variablen und Operandenstapel sind getrennt; Sprungziele müssen auf Befehlsgrenzen liegen. Exercise: compile a loop using javac and compare class-run with the JVM.
+## 08 Relocations / Relokationen
+EN: PC32 writes S + A - P into a signed 32-bit field; the canonical entry object calls omega_value. DE: PC32 schreibt S + A - P in ein vorzeichenbehaftetes 32-Bit-Feld. Compare readelf output and execute only fixed test fixtures.

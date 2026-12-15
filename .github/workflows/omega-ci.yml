@@ -31,3 +31,4 @@ jobs:
           javac -version
           cc --version
           python3 tests/differential.py target/release/omega-toolchain
+          python3 tests/wave03_differential.py target/release/omega-toolchain

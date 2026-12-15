@@ -15,7 +15,7 @@ impl<'a> Reader<'a> {
     fn done(&self) -> bool { self.pos == self.data.len() }
 }
 #[derive(Debug)]
-enum Cp { Empty, Utf(String), Int(i32), Class(u16), Method(u16,u16), Pair(u16,u16) }
+enum Cp { Empty, Utf(String), Int(i32), Class(u16), Method(u16,u16), Pair(u16,u16), StringRef(u16), Field(u16,u16) }
 fn entry(cp: &[Cp], i: u16) -> Result<&Cp> {
     if i == 0 { return Err("zero constant index".into()); }
     cp.get(i as usize).ok_or_else(|| "constant index out of bounds".into())
@@ -41,6 +41,8 @@ fn pool(r: &mut Reader<'_>) -> Result<Vec<Cp>> {
             }
             3 => Cp::Int(r.u4()? as i32),
             7 => Cp::Class(r.u2()?),
+            8 => Cp::StringRef(r.u2()?),
+            9 => Cp::Field(r.u2()?,r.u2()?),
             10 => Cp::Method(r.u2()?,r.u2()?),
             12 => Cp::Pair(r.u2()?,r.u2()?),
             _ => return Err("unsupported constant pool tag".into()),
@@ -50,7 +52,8 @@ fn pool(r: &mut Reader<'_>) -> Result<Vec<Cp>> {
     for e in &cp {
         match e {
             Cp::Class(n) => { utf(&cp,*n)?; }
-            Cp::Method(c,p) => { class(&cp,*c)?; if !matches!(entry(&cp,*p)?,Cp::Pair(..)) { return Err("bad method reference".into()); } }
+            Cp::StringRef(n) => { utf(&cp,*n)?; }
+            Cp::Method(c,p) | Cp::Field(c,p) => { class(&cp,*c)?; if !matches!(entry(&cp,*p)?,Cp::Pair(..)) { return Err("bad method reference".into()); } }
             Cp::Pair(n,d) => { utf(&cp,*n)?; utf(&cp,*d)?; }
             _ => {}
         }
@@ -187,3 +190,6 @@ pub fn emit(name: &str, ombc: &[u8]) -> Result<Vec<u8>> {
     u2(&mut b,0);
     Ok(b)
 }
+
+mod extended;
+pub use extended::execute;

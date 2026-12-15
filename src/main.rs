@@ -37,7 +37,14 @@ fn command(args: &[String]) -> Result<()> {
             let bytes=read_bounded(input,16384)?;
             write_new(output,&cfront::compile(std::str::from_utf8(&bytes).map_err(|e|e.to_string())?)?)
         }
-        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc>".into()),
+        [cmd,input] if cmd=="class-run"=>{
+            println!("{}",classfile::execute(&read_bounded(input,262144)?)?);Ok(())
+        }
+        [cmd,output] if cmd=="elf-entry"=>write_new(output,&elf::entry_object()),
+        [cmd,entry,value,output] if cmd=="elf-link"=>{
+            write_new(output,&elf::link(&read_bounded(entry,262144)?,&read_bounded(value,262144)?)?)
+        }
+        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf>".into()),
     }
 }
 fn main() {

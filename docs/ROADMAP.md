@@ -41,7 +41,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 ## 4. Compiler IR
 - 031 [A] OMBC v1 format — evidence: bootstrap source or documentation; acceptance pending
 - 032 [P] IR versioning — evidence: not implemented
-- 033 [P] control flow graph — evidence: not implemented
+- 033 [A] control flow graph — evidence: Wave 03 restricted work authored; acceptance pending
 - 034 [P] SSA — evidence: not implemented
 - 035 [P] constant folding — evidence: not implemented
 - 036 [P] dead code elimination — evidence: not implemented
@@ -67,15 +67,15 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 052 [A] stack interpreter — evidence: bootstrap source or documentation; acceptance pending
 - 053 [A] wrapping arithmetic — evidence: bootstrap source or documentation; acceptance pending
 - 054 [P] class loader — evidence: not implemented
-- 055 [P] method dispatch — evidence: not implemented
+- 055 [A] method dispatch — evidence: Wave 03 restricted work authored; acceptance pending
 - 056 [P] exceptions — evidence: not implemented
-- 057 [P] objects — evidence: not implemented
+- 057 [A] objects — evidence: Wave 03 restricted work authored; acceptance pending
 - 058 [P] arrays — evidence: not implemented
 - 059 [P] reflection — evidence: not implemented
 - 060 [P] runtime conformance — evidence: not implemented
 
 ## 7. Memory
-- 061 [P] heap allocator — evidence: not implemented
+- 061 [A] heap allocator — evidence: Wave 03 restricted work authored; acceptance pending
 - 062 [P] object layout — evidence: not implemented
 - 063 [P] roots — evidence: not implemented
 - 064 [P] mark sweep — evidence: not implemented
@@ -125,13 +125,13 @@ A = authored (verification or completion may still be pending); P = planned. No 
 ## 11. Native backend
 - 101 [A] x86-64 raw emitter — evidence: bootstrap source or documentation; acceptance pending
 - 102 [A] machine-code fixtures — evidence: bootstrap source or documentation; acceptance pending
-- 103 [P] x86-64 execution harness — evidence: not implemented
+- 103 [A] x86-64 execution harness — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 104 [P] register allocation — evidence: not implemented
 - 105 [P] AArch64 — evidence: not implemented
 - 106 [P] ARMv7 — evidence: not implemented
 - 107 [P] x86 — evidence: not implemented
 - 108 [P] RISC-V — evidence: not implemented
-- 109 [P] relocations — evidence: not implemented
+- 109 [A] relocations — evidence: Wave 03 restricted work authored; acceptance pending
 - 110 [A] ABI differential — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 
 ## 12. Object tools
@@ -141,10 +141,10 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 114 [P] archive writer — evidence: not implemented
 - 115 [A] symbol tables — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 116 [P] assembler — evidence: not implemented
-- 117 [P] linker — evidence: not implemented
+- 117 [A] linker — evidence: Wave 03 restricted work authored; acceptance pending
 - 118 [P] debug metadata — evidence: not implemented
 - 119 [P] loader research — evidence: not implemented
-- 120 [P] object conformance — evidence: not implemented
+- 120 [A] object conformance — evidence: Wave 03 restricted work authored; acceptance pending
 
 ## 13. Android
 - 121 [P] ABI inventory — evidence: not implemented
@@ -180,18 +180,18 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 147 [P] capability policy — evidence: not implemented
 - 148 [P] security audit — evidence: not implemented
 - 149 [P] vulnerability response — evidence: not implemented
-- 150 [P] negative integration — evidence: not implemented
+- 150 [A] negative integration — evidence: Wave 03 restricted work authored; acceptance pending
 
 ## 16. Platform
-- 151 [P] Linux build — evidence: not implemented
-- 152 [P] Windows build — evidence: not implemented
-- 153 [P] macOS build — evidence: not implemented
+- 151 [A] Linux build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
+- 152 [A] Windows build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
+- 153 [A] macOS build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 154 [P] Android build — evidence: not implemented
-- 155 [P] ARM64 hosts — evidence: not implemented
+- 155 [A] ARM64 hosts — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 156 [P] cross compilation — evidence: not implemented
 - 157 [P] installer — evidence: not implemented
 - 158 [P] portable distribution — evidence: not implemented
-- 159 [P] platform smoke — evidence: not implemented
+- 159 [A] platform smoke — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 160 [P] platform certification gate — evidence: not implemented
 
 ## 17. Studio

@@ -35,3 +35,11 @@ cargo run --locked -- class-import Demo.class imported.obc
 cargo run --locked -- elf-x86_64 imported.obc demo.o
 ```
 See [Wave 02 scope and evidence](docs/WAVE-02.md). Only Linux x86-64 ELF linking is targeted; no Android compatibility claim.
+
+## Wave 03 / Erweiterte Laufzeit
+```sh
+cargo run --locked -- class-run Demo.class
+cargo run --locked -- elf-entry entry.o
+cargo run --locked -- elf-link entry.o demo.o demo.elf
+```
+The independent linker emits a restricted Linux x86-64 static ELF; only execute trusted outputs. See [Wave 03](docs/WAVE-03.md) for precise limitations and verified Wave 02 results.

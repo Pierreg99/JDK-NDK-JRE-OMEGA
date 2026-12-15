@@ -4,6 +4,7 @@ pub fn compile(src:&str)->Result<Vec<u8>> {
     // Reject decrement and octal literals rather than silently reinterpret them.
     if src.contains("--") { return Err("decrement unsupported".into()); }
     let t=tokenize(src)?;
+    if t.contains(&"=") { return locals::compile(t); }
     if t.iter().any(|s|s.len()>1 && s.as_bytes()[0]==b'0' && s.bytes().all(|b|b.is_ascii_digit())) { return Err("octal unsupported".into()); }
     let mut p=Parser{t,pos:0,code:MAGIC.to_vec()};
     for t in ["int","omega_value","(","void",")","{","return"] {p.expect(t)?;}
@@ -24,3 +25,5 @@ pub fn compile(src:&str)->Result<Vec<u8>> {
     }
     Ok(p.code)
 }
+
+mod locals;
