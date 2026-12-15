@@ -1,5 +1,5 @@
 //! Separate runtime integer-local IR for one-argument C functions.
-//! No native lowering yet. Arithmetic is checked rather than silently overflowing.
+//! Interpreter checks signed overflow; native C lowering uses the defined-input C contract.
 use crate::{jdk::tokenize,Result};
 use std::collections::BTreeMap;
 #[derive(Clone,Copy,Debug)]enum Op{Push(i32),Load(usize),Store(usize),Add,Sub,Mul,Neg,Ret}
@@ -31,3 +31,22 @@ p.expect("return")?;p.expr(0)?;p.expect(";")?;p.expect("}")?;if p.peek().is_some
 fn pop(s:&mut Vec<i32>)->Result<i32>{s.pop().ok_or_else(||"stack underflow".into())}
 impl Program{pub fn run(&self,input:i32)->Result<i32>{let mut l=vec![None;self.slots];l[0]=Some(input);let mut s=Vec::new();
 for op in &self.ops{match *op{Op::Push(n)=>s.push(n),Op::Load(i)=>s.push(l[i].ok_or("uninitialized local")?),Op::Store(i)=>l[i]=Some(pop(&mut s)?),Op::Neg=>{let n=pop(&mut s)?;s.push(n.checked_neg().ok_or("C signed overflow")?);},Op::Ret=>{let n=pop(&mut s)?;if !s.is_empty(){return Err("invalid return".into());}return Ok(n);},_=>{let b=pop(&mut s)?;let a=pop(&mut s)?;s.push(match op{Op::Add=>a.checked_add(b),Op::Sub=>a.checked_sub(b),Op::Mul=>a.checked_mul(b),_=>None}.ok_or("C signed overflow")?);}}if s.len()>256{return Err("stack limit".into());}}Err("missing return".into())}}
+
+impl Program{
+    /// System V x86-64 leaf function, one int argument in EDI.
+    /// Signed overflow is outside the native C contract (as in ISO C).
+    pub fn emit_x86_64(&self)->Result<Vec<u8>>{
+        let frame=((self.slots*4+15)/16*16) as u32;
+        let mut b=vec![0x55,0x48,0x89,0xe5,0x48,0x81,0xec];b.extend(frame.to_le_bytes());b.extend([0x89,0x7d,0xfc]);
+        let disp=|i:usize|(-4i32*(i as i32+1)).to_le_bytes();
+        let mut depth=0usize;
+        for op in &self.ops{match *op{
+            Op::Push(n)=>{b.push(0x68);b.extend(n.to_le_bytes());depth+=1;},
+            Op::Load(i)=>{b.extend([0x8b,0x85]);b.extend(disp(i));b.push(0x50);depth+=1;},
+            Op::Store(i)=>{depth=depth.checked_sub(1).ok_or("native stack")?;b.extend([0x58,0x89,0x85]);b.extend(disp(i));},
+            Op::Neg=>{if depth<1{return Err("native stack".into());}b.extend([0x58,0xf7,0xd8,0x50]);},
+            Op::Add|Op::Sub|Op::Mul=>{if depth<2{return Err("native stack".into());}depth-=1;b.extend([0x59,0x58]);match op{Op::Add=>b.extend([0x01,0xc8]),Op::Sub=>b.extend([0x29,0xc8]),_=>b.extend([0x0f,0xaf,0xc1])};b.push(0x50);},
+            Op::Ret=>{if depth!=1{return Err("native return stack".into());}b.extend([0x58,0xc9,0xc3]);return Ok(b);}
+        }if depth>256{return Err("native stack limit".into());}}Err("missing return".into())
+    }
+}

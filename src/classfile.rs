@@ -192,4 +192,4 @@ pub fn emit(name: &str, ombc: &[u8]) -> Result<Vec<u8>> {
 }
 
 mod extended;
-pub use extended::execute;
+pub use extended::{execute,verify_extended};

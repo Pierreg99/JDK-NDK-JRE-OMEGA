@@ -23,3 +23,15 @@ EN: PC32 writes S + A - P into a signed 32-bit field; the canonical entry object
 EN: integer-only object slots can be reclaimed when absent from roots at a safe point. DE: Objekte mit Ganzzahlfeldern können ohne erreichbare Wurzel am Safepoint freigegeben werden. This is not a full tracing collector.
 ## 10 Multi-object linking / Mehrdatei-Linken
 EN: resolve global names before applying PC-relative relocations. DE: Globale Symbole vor PC-relativen Relokationen auflösen. Exercise: compare a three-object executable with the system linker.
+
+## 11 Dataflow / Datenfluss
+EN: merge abstract stack/local states until a fixed point; reject incompatible operand stacks. DE: Abstrakte Stapel- und Lokalzustände bis zum Fixpunkt zusammenführen; inkompatible Stapel ablehnen.
+## 12 Tracing GC / Markierungsbasierte GC
+EN: follow reference edges from roots, retain cycles only if reachable. DE: Referenzkanten von Wurzeln verfolgen; Zyklen nur bei Erreichbarkeit behalten.
+## 13 Native ABI / Native ABI
+EN: compare original AArch64 words on Apple Silicon and native C on x86-64; Android triples are metadata, not binaries. DE: Originalen AArch64-Code auf Apple Silicon und nativen C-Code auf x86-64 vergleichen; Android-Tripel sind Metadaten, keine Binärdateien.
+
+## 14 Stack maps / Stackmaps
+EN: compare inferred and declared category-one types at reachable frame targets; discarded locals cannot be read. DE: Abgeleitete und deklarierte Typen an erreichbaren Frame-Zielen vergleichen; verworfene lokale Werte nicht lesen.
+## 15 JNI / Android provenance
+EN: generate a fixed JNI leaf export and compare host execution; record and replay selected NDK file hashes independently of vendor authenticity. DE: Festen JNI-Leaf-Export erzeugen, Host-Ausführung vergleichen; ausgewählte NDK-Dateihashes getrennt von Herstellervertrauen prüfen.

@@ -1,4 +1,4 @@
-use omega_toolchain::{jdk, jre, ndk, classfile, elf, cfront, c_runtime, Result};
+use omega_toolchain::{jdk, jre, ndk, classfile, elf, cfront, c_runtime, android, Result};
 use std::{env, fs, io::{Read, Write}, path::Path};
 fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>> {
     let file = fs::File::open(path).map_err(|e| e.to_string())?;
@@ -53,7 +53,14 @@ fn command(args: &[String]) -> Result<()> {
             if !(2..=16).contains(&inputs.len()){return Err("object count limit".into());}
             let objects=inputs.iter().map(|p|read_bounded(p,262144)).collect::<Result<Vec<_>>>()?;write_new(output,&elf::link_many(&objects)?)
         }
-        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf> | c-run <file.c> <int> | native-aarch64 <file.obc> <new.bin> | elf-link-many <new.elf> <objects...>".into()),
+        [cmd,input,output] if cmd=="c-native-x86_64"=>{
+            let src=read_bounded(input,16384)?;let p=c_runtime::compile(std::str::from_utf8(&src).map_err(|e|e.to_string())?)?;
+            write_new(output,&elf::emit_c_native(&p)?)
+        }
+        [cmd,name,api] if cmd=="android-target"=>{println!("{}",android::target(name,api.parse().map_err(|_|"invalid API")?)?);Ok(())}
+        [cmd,input] if cmd=="class-verify"=>{classfile::verify_extended(&read_bounded(input,262144)?)?;println!("verified restricted class");Ok(())}
+        [cmd,abi,input,output] if cmd=="android-object"||cmd=="jni-object"=>write_new(output,&elf::emit_android(&read_bounded(input,omega_toolchain::MAX_CODE)?,abi,cmd=="jni-object")?),
+        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf> | c-run <file.c> <int> | native-aarch64 <file.obc> <new.bin> | elf-link-many <new.elf> <objects...> | c-native-x86_64 <file.c> <new.o> | android-target <abi> <api> | class-verify <file.class> | android-object <abi> <file.obc> <new.o> | jni-object <abi> <file.obc> <new.o>".into()),
     }
 }
 fn main() {
