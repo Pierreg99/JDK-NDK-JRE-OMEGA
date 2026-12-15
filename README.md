@@ -5,11 +5,11 @@
 
 [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Masterclass DE/EN](docs/MASTERCLASS-DE-EN.md) · [Changelog](docs/CHANGELOG.md) · [Agent roles](docs/AGENTS.md)
 
-| Track | Wave 01 implementation | Not yet supported |
+| Track | Wave 02 implementation | Not yet supported |
 |---|---|---|
-| JDK | Restricted Java-like source compiler | Full Java, classfiles, JAR |
-| JRE | Verified OMBC stack interpreter | JVM, GC, libraries, JNI |
-| NDK | Raw x86-64 code emitter | C/C++, linker, Android sysroot, object files |
+| JDK | Restricted compiler and JVM classfile emission/import | Full Java, JAR |
+| JRE | Verified OMBC interpreter and restricted JVM instruction lowering | General JVM, GC, libraries, JNI |
+| NDK | C subset and ELF64 x86-64 relocatable objects | General C/C++, linker, Android sysroot |
 | Studio | CLI | IDE/debugger/profiler |
 
 ## Quick start / Schnellstart
@@ -24,6 +24,25 @@ cargo run --locked -- native-x86_64 demo.obc demo.bin
 
 Expected result / Erwartetes Ergebnis: 42. The raw machine-code file is not an executable; do not run it directly.
 
-**Status:** experimental, no Java SE or Android NDK compatibility or certification. Original implementation, not a fork. CI verification pending. No license selected; do not assume redistribution rights.
+**Status:** experimental, no Java SE or Android NDK compatibility or certification. Original implementation, not a fork. Wave 02 CI verification pending. No license selected; do not assume redistribution rights.
 
 [Explore the roadmap](docs/ROADMAP.md) · [Open an issue](https://github.com/Pierreg99/JDK-NDK-JRE-OMEGA/issues)
+
+## Wave 02 / Kompatibilitätsexperiment
+```sh
+cargo run --locked -- class-emit demo.obc Demo Demo.class
+cargo run --locked -- class-import Demo.class imported.obc
+cargo run --locked -- elf-x86_64 imported.obc demo.o
+```
+See [Wave 02 scope and evidence](docs/WAVE-02.md). Only Linux x86-64 ELF linking is targeted; no Android compatibility claim.
+
+## Wave 03 / Erweiterte Laufzeit
+```sh
+cargo run --locked -- class-run Demo.class
+cargo run --locked -- elf-entry entry.o
+cargo run --locked -- elf-link entry.o demo.o demo.elf
+```
+The independent linker emits a restricted Linux x86-64 static ELF; only execute trusted outputs. See [Wave 03](docs/WAVE-03.md) for precise limitations and verified Wave 02 results.
+
+## Wave 04 / Runtime and linker
+See [Wave 04 scope and evidence](docs/WAVE-04.md). New commands: c-run, native-aarch64, elf-link-many. AArch64 output is raw machine code; no native execution claim. Only trusted generated ELF files should be executed.

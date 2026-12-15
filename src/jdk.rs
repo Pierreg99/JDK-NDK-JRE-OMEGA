@@ -1,7 +1,7 @@
 //! Restricted Java-like class frontend; only a static int value() method.
 use crate::{Result, MAGIC, MAX_CODE};
 
-fn tokenize(src: &str) -> Result<Vec<&str>> {
+pub(crate) fn tokenize(src: &str) -> Result<Vec<&str>> {
     if src.len() > 16384 || !src.is_ascii() { return Err("source limit or non-ASCII input".into()); }
     let bytes = src.as_bytes();
     let mut out = Vec::new();
@@ -14,7 +14,7 @@ fn tokenize(src: &str) -> Result<Vec<&str>> {
             while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_') { i += 1; }
         } else if bytes[start].is_ascii_digit() {
             while i < bytes.len() && bytes[i].is_ascii_digit() { i += 1; }
-        } else if !b"{}();+-*".contains(&bytes[start]) {
+        } else if !b"{}();+-*=".contains(&bytes[start]) {
             return Err(format!("unsupported character at {start}"));
         }
         out.push(&src[start..i]);
@@ -23,18 +23,18 @@ fn tokenize(src: &str) -> Result<Vec<&str>> {
     Ok(out)
 }
 
-struct Parser<'a> { t: Vec<&'a str>, pos: usize, code: Vec<u8> }
+pub(crate) struct Parser<'a> { pub(crate) t: Vec<&'a str>, pub(crate) pos: usize, pub(crate) code: Vec<u8> }
 impl<'a> Parser<'a> {
-    fn peek(&self) -> Option<&'a str> { self.t.get(self.pos).copied() }
+    pub(crate) fn peek(&self) -> Option<&'a str> { self.t.get(self.pos).copied() }
     fn next(&mut self) -> Result<&'a str> {
         let v = self.peek().ok_or("unexpected end")?;
         self.pos += 1; Ok(v)
     }
-    fn expect(&mut self, wanted: &str) -> Result<()> {
+    pub(crate) fn expect(&mut self, wanted: &str) -> Result<()> {
         let actual = self.next()?;
         if actual == wanted { Ok(()) } else { Err(format!("expected {wanted}, got {actual}")) }
     }
-    fn expr(&mut self, depth: usize) -> Result<()> {
+    pub(crate) fn expr(&mut self, depth: usize) -> Result<()> {
         if depth > 64 { return Err("nesting limit".into()); }
         self.term(depth)?;
         while let Some(op @ ("+" | "-")) = self.peek() {

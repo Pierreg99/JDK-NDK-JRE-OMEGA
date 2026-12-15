@@ -41,7 +41,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 ## 4. Compiler IR
 - 031 [A] OMBC v1 format — evidence: bootstrap source or documentation; acceptance pending
 - 032 [P] IR versioning — evidence: not implemented
-- 033 [P] control flow graph — evidence: not implemented
+- 033 [A] control flow graph — evidence: Wave 03 restricted work authored; acceptance pending
 - 034 [P] SSA — evidence: not implemented
 - 035 [P] constant folding — evidence: not implemented
 - 036 [P] dead code elimination — evidence: not implemented
@@ -51,15 +51,15 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 040 [P] IR visualizer — evidence: not implemented
 
 ## 5. Classfile
-- 041 [P] constant pool — evidence: not implemented
-- 042 [P] class header — evidence: not implemented
-- 043 [P] field table — evidence: not implemented
-- 044 [P] method table — evidence: not implemented
-- 045 [P] Code attributes — evidence: not implemented
-- 046 [P] StackMapTable — evidence: not implemented
+- 041 [A] constant pool — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 042 [A] class header — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 043 [A] field table — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 044 [A] method table — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 045 [A] Code attributes — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 046 [A] StackMapTable — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 047 [P] annotations — evidence: not implemented
 - 048 [P] module attributes — evidence: not implemented
-- 049 [P] classfile emission — evidence: not implemented
+- 049 [A] classfile emission — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 050 [P] javap differential — evidence: not implemented
 
 ## 6. Runtime
@@ -67,18 +67,18 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 052 [A] stack interpreter — evidence: bootstrap source or documentation; acceptance pending
 - 053 [A] wrapping arithmetic — evidence: bootstrap source or documentation; acceptance pending
 - 054 [P] class loader — evidence: not implemented
-- 055 [P] method dispatch — evidence: not implemented
+- 055 [A] method dispatch — evidence: Wave 03 restricted work authored; acceptance pending
 - 056 [P] exceptions — evidence: not implemented
-- 057 [P] objects — evidence: not implemented
+- 057 [A] objects — evidence: Wave 03 restricted work authored; acceptance pending
 - 058 [P] arrays — evidence: not implemented
 - 059 [P] reflection — evidence: not implemented
 - 060 [P] runtime conformance — evidence: not implemented
 
 ## 7. Memory
-- 061 [P] heap allocator — evidence: not implemented
-- 062 [P] object layout — evidence: not implemented
-- 063 [P] roots — evidence: not implemented
-- 064 [P] mark sweep — evidence: not implemented
+- 061 [A] heap allocator — evidence: Wave 03 restricted work authored; acceptance pending
+- 062 [A] object layout — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 063 [A] roots — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 064 [A] mark sweep — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 065 [P] generational GC — evidence: not implemented
 - 066 [P] barriers — evidence: not implemented
 - 067 [P] weak references — evidence: not implemented
@@ -111,40 +111,40 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 090 [P] library compatibility — evidence: not implemented
 
 ## 10. Native frontend
-- 091 [P] C lexer — evidence: not implemented
-- 092 [P] C parser — evidence: not implemented
-- 093 [P] C type system — evidence: not implemented
-- 094 [P] C IR lowering — evidence: not implemented
+- 091 [A] C lexer — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 092 [A] C parser — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 093 [A] C type system — evidence: Wave 04 restricted foundation authored; acceptance pending
+- 094 [A] C IR lowering — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 095 [P] C preprocessor — evidence: not implemented
 - 096 [P] C++ parser research — evidence: not implemented
 - 097 [P] C++ ABI research — evidence: not implemented
 - 098 [P] headers — evidence: not implemented
 - 099 [P] diagnostics — evidence: not implemented
-- 100 [P] native conformance — evidence: not implemented
+- 100 [A] native conformance — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 
 ## 11. Native backend
 - 101 [A] x86-64 raw emitter — evidence: bootstrap source or documentation; acceptance pending
 - 102 [A] machine-code fixtures — evidence: bootstrap source or documentation; acceptance pending
-- 103 [P] x86-64 execution harness — evidence: not implemented
+- 103 [A] x86-64 execution harness — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 104 [P] register allocation — evidence: not implemented
-- 105 [P] AArch64 — evidence: not implemented
+- 105 [A] AArch64 — evidence: Wave 04 restricted foundation authored; acceptance pending
 - 106 [P] ARMv7 — evidence: not implemented
 - 107 [P] x86 — evidence: not implemented
 - 108 [P] RISC-V — evidence: not implemented
-- 109 [P] relocations — evidence: not implemented
-- 110 [P] ABI differential — evidence: not implemented
+- 109 [A] relocations — evidence: Wave 03 restricted work authored; acceptance pending
+- 110 [A] ABI differential — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 
 ## 12. Object tools
-- 111 [P] ELF writer — evidence: not implemented
+- 111 [A] ELF writer — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 112 [P] PE/COFF writer — evidence: not implemented
 - 113 [P] Mach-O writer — evidence: not implemented
 - 114 [P] archive writer — evidence: not implemented
-- 115 [P] symbol tables — evidence: not implemented
+- 115 [A] symbol tables — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 116 [P] assembler — evidence: not implemented
-- 117 [P] linker — evidence: not implemented
+- 117 [A] linker — evidence: Wave 03 restricted work authored; acceptance pending
 - 118 [P] debug metadata — evidence: not implemented
 - 119 [P] loader research — evidence: not implemented
-- 120 [P] object conformance — evidence: not implemented
+- 120 [A] object conformance — evidence: Wave 03 restricted work authored; acceptance pending
 
 ## 13. Android
 - 121 [P] ABI inventory — evidence: not implemented
@@ -180,18 +180,18 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 147 [P] capability policy — evidence: not implemented
 - 148 [P] security audit — evidence: not implemented
 - 149 [P] vulnerability response — evidence: not implemented
-- 150 [P] negative integration — evidence: not implemented
+- 150 [A] negative integration — evidence: Wave 03 restricted work authored; acceptance pending
 
 ## 16. Platform
-- 151 [P] Linux build — evidence: not implemented
-- 152 [P] Windows build — evidence: not implemented
-- 153 [P] macOS build — evidence: not implemented
+- 151 [A] Linux build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
+- 152 [A] Windows build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
+- 153 [A] macOS build — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 154 [P] Android build — evidence: not implemented
-- 155 [P] ARM64 hosts — evidence: not implemented
+- 155 [A] ARM64 hosts — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 156 [P] cross compilation — evidence: not implemented
 - 157 [P] installer — evidence: not implemented
 - 158 [P] portable distribution — evidence: not implemented
-- 159 [P] platform smoke — evidence: not implemented
+- 159 [A] platform smoke — evidence: Wave 02 CI run 49441426998 verifies restricted host build/smoke or native execution
 - 160 [P] platform certification gate — evidence: not implemented
 
 ## 17. Studio
@@ -211,8 +211,8 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 172 [A] deterministic emission — evidence: bootstrap source or documentation; acceptance pending
 - 173 [A] CI matrix — evidence: bootstrap source or documentation; acceptance pending
 - 174 [A] locked dependencies — evidence: bootstrap source or documentation; acceptance pending
-- 175 [P] differential Java tests — evidence: not implemented
-- 176 [P] native execution tests — evidence: not implemented
+- 175 [A] differential Java tests — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 176 [A] native execution tests — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 177 [P] benchmark suite — evidence: not implemented
 - 178 [P] regression dashboards — evidence: not implemented
 - 179 [P] reproducibility — evidence: not implemented

@@ -1,4 +1,4 @@
-use omega_toolchain::{jdk, jre, ndk, Result};
+use omega_toolchain::{jdk, jre, ndk, classfile, elf, cfront, c_runtime, Result};
 use std::{env, fs, io::{Read, Write}, path::Path};
 fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>> {
     let file = fs::File::open(path).map_err(|e| e.to_string())?;
@@ -24,7 +24,36 @@ fn command(args: &[String]) -> Result<()> {
         [cmd, input, output] if cmd == "native-x86_64" => {
             write_new(output, &ndk::emit_x86_64(&read_bounded(input, omega_toolchain::MAX_CODE)?)?)
         }
-        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin>".into()),
+        [cmd, input, name, output] if cmd == "class-emit" => {
+            write_new(output, &classfile::emit(name, &read_bounded(input, omega_toolchain::MAX_CODE)?)?)
+        }
+        [cmd, input, output] if cmd == "class-import" => {
+            write_new(output, &classfile::parse_value(&read_bounded(input,262144)?)?)
+        }
+        [cmd, input, output] if cmd == "elf-x86_64" => {
+            write_new(output,&elf::emit(&read_bounded(input,omega_toolchain::MAX_CODE)?)?)
+        }
+        [cmd, input, output] if cmd == "c-compile" => {
+            let bytes=read_bounded(input,16384)?;
+            write_new(output,&cfront::compile(std::str::from_utf8(&bytes).map_err(|e|e.to_string())?)?)
+        }
+        [cmd,input] if cmd=="class-run"=>{
+            println!("{}",classfile::execute(&read_bounded(input,262144)?)?);Ok(())
+        }
+        [cmd,output] if cmd=="elf-entry"=>write_new(output,&elf::entry_object()),
+        [cmd,entry,value,output] if cmd=="elf-link"=>{
+            write_new(output,&elf::link(&read_bounded(entry,262144)?,&read_bounded(value,262144)?)?)
+        }
+        [cmd,input,arg] if cmd=="c-run"=>{
+            let src=read_bounded(input,16384)?;let p=c_runtime::compile(std::str::from_utf8(&src).map_err(|e|e.to_string())?)?;
+            println!("{}",p.run(arg.parse().map_err(|_|"invalid int input")?)?);Ok(())
+        }
+        [cmd,input,output] if cmd=="native-aarch64"=>write_new(output,&ndk::emit_aarch64(&read_bounded(input,omega_toolchain::MAX_CODE)?)?),
+        [cmd,output,inputs @ ..] if cmd=="elf-link-many"=>{
+            if !(2..=16).contains(&inputs.len()){return Err("object count limit".into());}
+            let objects=inputs.iter().map(|p|read_bounded(p,262144)).collect::<Result<Vec<_>>>()?;write_new(output,&elf::link_many(&objects)?)
+        }
+        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf> | c-run <file.c> <int> | native-aarch64 <file.obc> <new.bin> | elf-link-many <new.elf> <objects...>".into()),
     }
 }
 fn main() {
