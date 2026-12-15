@@ -49,3 +49,6 @@ See [Wave 04 scope and evidence](docs/WAVE-04.md). New commands: c-run, native-a
 
 ## Wave 05 / Reference runtime and ABI
 See [Wave 05 scope and actual baseline evidence](docs/WAVE-05.md). Commands: c-native-x86_64, android-target. ARM64 execution is gated on existing macOS ARM64 CI; Android compatibility is not established.
+
+## Wave 06 / Android and verifier foundations
+See [Wave 06 report](docs/WAVE-06.md). Commands: class-verify, android-object and jni-object. Android object generation is freestanding, no full NDK or Android execution claim. Offline NDK hash replay: tools/android_sysroot.py.

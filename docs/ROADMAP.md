@@ -143,16 +143,16 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 116 [P] assembler — evidence: not implemented
 - 117 [A] linker — evidence: Wave 03 restricted work authored; acceptance pending
 - 118 [P] debug metadata — evidence: not implemented
-- 119 [P] loader research — evidence: not implemented
+- 119 [A] loader research — evidence: Wave 06 restricted foundation authored; acceptance pending
 - 120 [A] object conformance — evidence: Wave 03 restricted work authored; acceptance pending
 
 ## 13. Android
 - 121 [A] ABI inventory — evidence: Wave 05 restricted foundation authored; acceptance pending
 - 122 [A] API-level matrix — evidence: Wave 05 restricted foundation authored; acceptance pending
-- 123 [P] sysroot provenance — evidence: not implemented
+- 123 [A] sysroot provenance — evidence: Wave 06 restricted foundation authored; acceptance pending
 - 124 [P] Bionic linkage — evidence: not implemented
-- 125 [P] JNI bridge — evidence: not implemented
-- 126 [P] shared libraries — evidence: not implemented
+- 125 [A] JNI bridge — evidence: Wave 06 restricted foundation authored; acceptance pending
+- 126 [A] shared libraries — evidence: Wave 06 restricted foundation authored; acceptance pending
 - 127 [P] Gradle integration — evidence: not implemented
 - 128 [P] APK sample — evidence: not implemented
 - 129 [P] emulator testing — evidence: not implemented

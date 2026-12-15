@@ -23,3 +23,8 @@
 - Wave 04 verified on three hosts, 18 Rust tests per host and 18 Linux differential groups.
 - JVM dataflow foundation, reference fields, tracing GC, x86-64 C native locals, ELF rodata and absolute relocations, Android ABI policy and existing macOS ARM64 native execution gate.
 - Four Rust tests, three Linux differential groups, six ARM64 native cases added; verification pending.
+
+## Wave 06 — authored
+- Wave 05 verified including actual ARM64 execution.
+- Reachable category-one stackmap consistency, nested caller roots, writable ELF, Android relocatable objects, fixed JNI export and offline sysroot hash replay.
+- Two Rust tests and five Linux differential groups authored, pending CI.

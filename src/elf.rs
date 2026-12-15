@@ -16,11 +16,14 @@ pub fn emit(ombc:&[u8])->Result<Vec<u8>> {
     Ok(value_object(&code))
 }
 pub(crate) fn value_object(code:&[u8])->Vec<u8>{
+    object(code,62,"omega_value")
+}
+fn object(code:&[u8],machine:u16,symbol:&str)->Vec<u8>{
     let mut b=vec![0;64]; let text=append(&mut b,code,16);
     let mut symbols=[0;48]; p32(&mut symbols,24,1); symbols[28]=0x12; p16(&mut symbols,30,1);
     p64(&mut symbols,40,code.len() as u64);
     let sym=append(&mut b,&symbols,8);
-    let strings=b"\0omega_value\0"; let strtab=append(&mut b,strings,1);
+    let mut strings=vec![0];strings.extend(symbol.as_bytes());strings.push(0); let strtab=append(&mut b,&strings,1);
     let names=b"\0.text\0.symtab\0.strtab\0.shstrtab\0.note.GNU-stack\0";
     let shstr=append(&mut b,names,1);
     let note=b.len() as u64;
@@ -33,7 +36,7 @@ pub(crate) fn value_object(code:&[u8])->Vec<u8>{
         section(33,1,0,note,0,0,0,1,0),
     ] { b.extend(s); }
     b[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
-    p16(&mut b,16,1);p16(&mut b,18,62);p32(&mut b,20,1);
+    p16(&mut b,16,1);p16(&mut b,18,machine);p32(&mut b,20,1);
     p64(&mut b,40,shoff);p16(&mut b,52,64);p16(&mut b,58,64);p16(&mut b,60,6);p16(&mut b,62,4);
     b
 }
@@ -45,3 +48,9 @@ mod multi;
 pub use multi::link_many;
 
 pub fn emit_c_native(p:&crate::c_runtime::Program)->Result<Vec<u8>>{Ok(value_object(&p.emit_x86_64()?))}
+
+/// Freestanding Android-compatible relocatable leaf object, no sysroot or Bionic dependency.
+pub fn emit_android(ombc:&[u8],abi:&str,jni:bool)->Result<Vec<u8>>{
+    let (machine,code)=match abi{"arm64-v8a"=>(183,ndk::emit_aarch64(ombc)?),"x86_64"=>(62,ndk::emit_x86_64(ombc)?),_=>return Err("native backend unavailable for ABI".into())};
+    Ok(object(&code,machine,if jni{"Java_omega_Probe_value"}else{"omega_value"}))
+}

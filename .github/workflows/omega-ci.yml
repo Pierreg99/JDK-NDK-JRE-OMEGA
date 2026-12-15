@@ -34,6 +34,7 @@ jobs:
           python3 tests/wave03_differential.py target/release/omega-toolchain
           python3 tests/wave04_differential.py target/release/omega-toolchain
           python3 tests/wave05_differential.py target/release/omega-toolchain
+          python3 tests/wave06_differential.py target/release/omega-toolchain
       - name: Native AArch64 execution (existing macOS ARM64 runner)
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: |
