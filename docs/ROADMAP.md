@@ -51,15 +51,15 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 040 [P] IR visualizer — evidence: not implemented
 
 ## 5. Classfile
-- 041 [P] constant pool — evidence: not implemented
-- 042 [P] class header — evidence: not implemented
+- 041 [A] constant pool — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 042 [A] class header — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 043 [P] field table — evidence: not implemented
-- 044 [P] method table — evidence: not implemented
-- 045 [P] Code attributes — evidence: not implemented
+- 044 [A] method table — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 045 [A] Code attributes — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 046 [P] StackMapTable — evidence: not implemented
 - 047 [P] annotations — evidence: not implemented
 - 048 [P] module attributes — evidence: not implemented
-- 049 [P] classfile emission — evidence: not implemented
+- 049 [A] classfile emission — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 050 [P] javap differential — evidence: not implemented
 
 ## 6. Runtime
@@ -111,16 +111,16 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 090 [P] library compatibility — evidence: not implemented
 
 ## 10. Native frontend
-- 091 [P] C lexer — evidence: not implemented
-- 092 [P] C parser — evidence: not implemented
+- 091 [A] C lexer — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 092 [A] C parser — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 093 [P] C type system — evidence: not implemented
-- 094 [P] C IR lowering — evidence: not implemented
+- 094 [A] C IR lowering — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 095 [P] C preprocessor — evidence: not implemented
 - 096 [P] C++ parser research — evidence: not implemented
 - 097 [P] C++ ABI research — evidence: not implemented
 - 098 [P] headers — evidence: not implemented
 - 099 [P] diagnostics — evidence: not implemented
-- 100 [P] native conformance — evidence: not implemented
+- 100 [A] native conformance — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 
 ## 11. Native backend
 - 101 [A] x86-64 raw emitter — evidence: bootstrap source or documentation; acceptance pending
@@ -132,14 +132,14 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 107 [P] x86 — evidence: not implemented
 - 108 [P] RISC-V — evidence: not implemented
 - 109 [P] relocations — evidence: not implemented
-- 110 [P] ABI differential — evidence: not implemented
+- 110 [A] ABI differential — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 
 ## 12. Object tools
-- 111 [P] ELF writer — evidence: not implemented
+- 111 [A] ELF writer — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 112 [P] PE/COFF writer — evidence: not implemented
 - 113 [P] Mach-O writer — evidence: not implemented
 - 114 [P] archive writer — evidence: not implemented
-- 115 [P] symbol tables — evidence: not implemented
+- 115 [A] symbol tables — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 116 [P] assembler — evidence: not implemented
 - 117 [P] linker — evidence: not implemented
 - 118 [P] debug metadata — evidence: not implemented
@@ -211,8 +211,8 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 172 [A] deterministic emission — evidence: bootstrap source or documentation; acceptance pending
 - 173 [A] CI matrix — evidence: bootstrap source or documentation; acceptance pending
 - 174 [A] locked dependencies — evidence: bootstrap source or documentation; acceptance pending
-- 175 [P] differential Java tests — evidence: not implemented
-- 176 [P] native execution tests — evidence: not implemented
+- 175 [A] differential Java tests — evidence: Wave 02 restricted implementation or test authored; acceptance pending
+- 176 [A] native execution tests — evidence: Wave 02 restricted implementation or test authored; acceptance pending
 - 177 [P] benchmark suite — evidence: not implemented
 - 178 [P] regression dashboards — evidence: not implemented
 - 179 [P] reproducibility — evidence: not implemented

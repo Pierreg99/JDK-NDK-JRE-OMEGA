@@ -5,3 +5,7 @@ pub mod ndk;
 pub const MAGIC: &[u8; 5] = b"OMBC\x01";
 pub const MAX_CODE: usize = 32768;
 pub type Result<T> = std::result::Result<T, String>;
+
+pub mod classfile;
+pub mod elf;
+pub mod cfront;

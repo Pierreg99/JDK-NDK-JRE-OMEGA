@@ -1,4 +1,4 @@
-use omega_toolchain::{jdk, jre, ndk, Result};
+use omega_toolchain::{jdk, jre, ndk, classfile, elf, cfront, Result};
 use std::{env, fs, io::{Read, Write}, path::Path};
 fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>> {
     let file = fs::File::open(path).map_err(|e| e.to_string())?;
@@ -24,7 +24,20 @@ fn command(args: &[String]) -> Result<()> {
         [cmd, input, output] if cmd == "native-x86_64" => {
             write_new(output, &ndk::emit_x86_64(&read_bounded(input, omega_toolchain::MAX_CODE)?)?)
         }
-        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin>".into()),
+        [cmd, input, name, output] if cmd == "class-emit" => {
+            write_new(output, &classfile::emit(name, &read_bounded(input, omega_toolchain::MAX_CODE)?)?)
+        }
+        [cmd, input, output] if cmd == "class-import" => {
+            write_new(output, &classfile::parse_value(&read_bounded(input,262144)?)?)
+        }
+        [cmd, input, output] if cmd == "elf-x86_64" => {
+            write_new(output,&elf::emit(&read_bounded(input,omega_toolchain::MAX_CODE)?)?)
+        }
+        [cmd, input, output] if cmd == "c-compile" => {
+            let bytes=read_bounded(input,16384)?;
+            write_new(output,&cfront::compile(std::str::from_utf8(&bytes).map_err(|e|e.to_string())?)?)
+        }
+        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc>".into()),
     }
 }
 fn main() {
