@@ -28,3 +28,7 @@
 - Wave 05 verified including actual ARM64 execution.
 - Reachable category-one stackmap consistency, nested caller roots, writable ELF, Android relocatable objects, fixed JNI export and offline sysroot hash replay.
 - Two Rust tests and five Linux differential groups authored, pending CI.
+
+## Wave 07 — authored
+- Wave 06 regression verified on all three hosts.
+- Restricted JVM reference calls and arithmetic catches, BSS, AArch64 C native locals, preinstalled Android NDK cross-link and JNI contract gate. New tests pending.

@@ -54,3 +54,5 @@ pub fn emit_android(ombc:&[u8],abi:&str,jni:bool)->Result<Vec<u8>>{
     let (machine,code)=match abi{"arm64-v8a"=>(183,ndk::emit_aarch64(ombc)?),"x86_64"=>(62,ndk::emit_x86_64(ombc)?),_=>return Err("native backend unavailable for ABI".into())};
     Ok(object(&code,machine,if jni{"Java_omega_Probe_value"}else{"omega_value"}))
 }
+
+pub fn emit_c_arm64(p:&crate::c_runtime::Program)->Result<Vec<u8>>{Ok(object(&p.emit_aarch64()?,183,"omega_value"))}
