@@ -1,0 +1,2 @@
+# Bounded engineering roles
+Compiler: grammar, typing, diagnostics. Runtime: verifier, class loading, memory and GC. Native: ABI, object files, linker. Security: negative tests and isolation. Release: reproducibility, SBOM, signatures. Documentation: DE/EN and actual evidence. Integration: versioned contracts. Each role proposes isolated changes and tests; no role independently approves merges, external spending or compatibility claims.
