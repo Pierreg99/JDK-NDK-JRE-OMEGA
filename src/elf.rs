@@ -15,7 +15,7 @@ pub fn emit(ombc:&[u8])->Result<Vec<u8>> {
     let code=ndk::emit_x86_64(ombc)?;
     Ok(value_object(&code))
 }
-fn value_object(code:&[u8])->Vec<u8>{
+pub(crate) fn value_object(code:&[u8])->Vec<u8>{
     let mut b=vec![0;64]; let text=append(&mut b,code,16);
     let mut symbols=[0;48]; p32(&mut symbols,24,1); symbols[28]=0x12; p16(&mut symbols,30,1);
     p64(&mut symbols,40,code.len() as u64);
@@ -43,3 +43,5 @@ pub use link::{entry_object,link};
 
 mod multi;
 pub use multi::link_many;
+
+pub fn emit_c_native(p:&crate::c_runtime::Program)->Result<Vec<u8>>{Ok(value_object(&p.emit_x86_64()?))}

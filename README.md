@@ -46,3 +46,6 @@ The independent linker emits a restricted Linux x86-64 static ELF; only execute 
 
 ## Wave 04 / Runtime and linker
 See [Wave 04 scope and evidence](docs/WAVE-04.md). New commands: c-run, native-aarch64, elf-link-many. AArch64 output is raw machine code; no native execution claim. Only trusted generated ELF files should be executed.
+
+## Wave 05 / Reference runtime and ABI
+See [Wave 05 scope and actual baseline evidence](docs/WAVE-05.md). Commands: c-native-x86_64, android-target. ARM64 execution is gated on existing macOS ARM64 CI; Android compatibility is not established.

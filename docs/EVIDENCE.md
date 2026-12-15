@@ -9,3 +9,6 @@ Run 49441426998 at 06e973291b6039446c1ec9be04f4a0a013813f40: all three CI jobs p
 
 ## Wave 03 verified
 Run 49441874551 at cd8b76f958a099a1d3b989a27d8bff52a8051a34: 14 Rust integration tests per host and 15 Linux differential checks verified from actual job logs. Wave 04 authored, verification pending. See WAVE-04.md.
+
+## Wave 04 verified
+Run 49442424687 at 689ca1585f3fb7dada5291780b674426bd1ffb2f: 18 Rust tests per host and 18 Linux differential checks/groups verified from actual logs. PR #2 merged externally before Wave 05; new wave based on identical main tree. Wave 05 pending. See WAVE-05.md.

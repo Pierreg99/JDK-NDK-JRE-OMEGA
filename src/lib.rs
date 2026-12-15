@@ -12,3 +12,5 @@ pub mod cfront;
 
 pub mod heap;
 pub mod c_runtime;
+
+pub mod android;

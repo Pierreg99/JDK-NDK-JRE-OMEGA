@@ -1,0 +1,13 @@
+# Wave 05 — reference runtime, native execution and ABI foundations
+## Verified baseline
+GitHub Actions run https://github.com/Pierreg99/JDK-NDK-JRE-OMEGA/actions/runs/49442424687 at 689ca1585f3fb7dada5291780b674426bd1ffb2f: all three jobs success. Logs 152194956229 Windows, 152194956629 macOS ARM64 and 152194956672 Linux confirm 6+5+3+4 Rust tests (18 per host), and Linux 18 differential checks/groups including field/GC, runtime C and three-object native execution. No observed failure. PR #2 was already merged; main a287a35cbbd26ff85b4b65a0e1c6501a5a080408 matches Wave 04 tree.
+## Authored scope (new CI pending)
+- Worklist abstract interpretation for reachable category-one JVM instructions, local/stack joins, initialization aliases, branch bounds, finite verification budget. Reference class assignability, unreachable code typing, full StackMapTable type equivalence and Java SE verification remain unsupported.
+- Object-typed instance references, null defaults, cycle-safe tracing mark/sweep with existing top-level safe points and bounded heap. No reference parameters, concurrent collection, generational collector or nested-frame collection.
+- Original x86-64 System V native C runtime locals and argument lowering, linked through existing ELF writer. Only defined signed-arithmetic inputs are covered; native overflow is outside the C contract, interpreter still checks overflow.
+- ELF read-only section in separate R segment plus ABS64/ABS32/ABS32S and existing PC32/PLT32 relocations; still restricted text/rodata, global symbols, static x86-64, no writable sections or dynamic linking.
+- Android ABI inventory and target triples with OMEGA policy API 21–100, and header-level ET_DYN validation. Not an Android sysroot, NDK replacement, signed APK, Android device test or full ELF validation. Reference: https://developer.android.com/ndk/guides/abis .
+- ARM64 test wraps original generated words in an assembly section and links with existing host clang on macOS ARM64; six fixed cases compare actual CPU execution to the VM. No executable mapping or arbitrary input in test. No new runner or paid service.
+- Four Rust tests, three Linux differential groups and six macOS native cases authored. Local cargo/rustc unavailable (command -v returned no path), new CI NOT_RUN at authoring.
+## Acceptance and follow-up
+Require all existing and new cases at exact new head. ARM64 actual execution acceptance only from completed native logs. Add verifier mutation tests and stack-map equivalence, nested GC roots, writable ELF segments and pinned Android sysroot provenance in next bounded wave. No auto merge.

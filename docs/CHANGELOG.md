@@ -18,3 +18,8 @@
 - Wave 03 verified on all three platforms (14 Rust tests each; 15 Linux differential checks).
 - Integer instance fields, bounded heap and root sweep, structural StackMapTable validation, runtime C locals, multi-object ELF linker and raw AArch64 emitter.
 - Four Rust tests and three Linux differential groups added; pending execution.
+
+## Wave 05 — authored
+- Wave 04 verified on three hosts, 18 Rust tests per host and 18 Linux differential groups.
+- JVM dataflow foundation, reference fields, tracing GC, x86-64 C native locals, ELF rodata and absolute relocations, Android ABI policy and existing macOS ARM64 native execution gate.
+- Four Rust tests, three Linux differential groups, six ARM64 native cases added; verification pending.
