@@ -1,0 +1,3 @@
+use omega_toolchain::{c_runtime,elf,heap::{Heap,Kind}};
+#[test] fn arm_c_lowering(){let p=c_runtime::compile("int omega_value(int input){int v_x=input*2;return v_x+2;}").unwrap();let b=p.emit_aarch64().unwrap();assert_eq!(&b[..4],&0xd10043ffu32.to_le_bytes());assert_eq!(&b[b.len()-4..],&0xd65f03c0u32.to_le_bytes());let o=elf::emit_c_arm64(&p).unwrap();assert_eq!(&o[18..20],&[183,0]);}
+#[test] fn owner_identity(){let mut h=Heap::new();let a=h.allocate(Kind::Owner,0).unwrap();let b=h.allocate(Kind::Object,0).unwrap();assert!(!h.is_owner(a));h.init(a,Kind::Owner).unwrap();h.init(b,Kind::Object).unwrap();assert!(h.is_owner(a));assert!(!h.is_owner(b));}

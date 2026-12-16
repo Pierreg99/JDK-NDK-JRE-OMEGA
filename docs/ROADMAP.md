@@ -68,7 +68,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 053 [A] wrapping arithmetic — evidence: bootstrap source or documentation; acceptance pending
 - 054 [P] class loader — evidence: not implemented
 - 055 [A] method dispatch — evidence: Wave 03 restricted work authored; acceptance pending
-- 056 [P] exceptions — evidence: not implemented
+- 056 [A] exceptions — evidence: Wave 07 restricted foundation authored; acceptance pending
 - 057 [A] objects — evidence: Wave 03 restricted work authored; acceptance pending
 - 058 [P] arrays — evidence: not implemented
 - 059 [P] reflection — evidence: not implemented
@@ -150,7 +150,7 @@ A = authored (verification or completion may still be pending); P = planned. No 
 - 121 [A] ABI inventory — evidence: Wave 05 restricted foundation authored; acceptance pending
 - 122 [A] API-level matrix — evidence: Wave 05 restricted foundation authored; acceptance pending
 - 123 [A] sysroot provenance — evidence: Wave 06 restricted foundation authored; acceptance pending
-- 124 [P] Bionic linkage — evidence: not implemented
+- 124 [A] Bionic linkage — evidence: Wave 07 restricted foundation authored; acceptance pending
 - 125 [A] JNI bridge — evidence: Wave 06 restricted foundation authored; acceptance pending
 - 126 [A] shared libraries — evidence: Wave 06 restricted foundation authored; acceptance pending
 - 127 [P] Gradle integration — evidence: not implemented

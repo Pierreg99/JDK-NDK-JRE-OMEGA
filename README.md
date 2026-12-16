@@ -52,3 +52,6 @@ See [Wave 05 scope and actual baseline evidence](docs/WAVE-05.md). Commands: c-n
 
 ## Wave 06 / Android and verifier foundations
 See [Wave 06 report](docs/WAVE-06.md). Commands: class-verify, android-object and jni-object. Android object generation is freestanding, no full NDK or Android execution claim. Offline NDK hash replay: tools/android_sysroot.py.
+
+## Wave 07
+[Scope and verification](docs/WAVE-07.md): reference arguments, arithmetic catches, BSS, c-native-aarch64 and c-raw-aarch64, optional preinstalled Android NDK link gate. Android device support unverified.

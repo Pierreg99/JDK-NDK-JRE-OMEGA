@@ -50,3 +50,21 @@ impl Program{
         }if depth>256{return Err("native stack limit".into());}}Err("missing return".into())
     }
 }
+
+impl Program{
+    /// AAPCS64 runtime locals; W0 argument and return, X9 fixed frame base.
+    pub fn emit_aarch64(&self)->Result<Vec<u8>>{
+        let frame=((self.slots*4+15)/16*16) as u32;
+        let mut b=Vec::new();fn w(b:&mut Vec<u8>,n:u32){b.extend(n.to_le_bytes());}
+        w(&mut b,0xd10003ff|(frame<<10));w(&mut b,0x910003e9);w(&mut b,0xb9000120);
+        let mut depth=0usize;
+        for op in &self.ops{match *op{
+            Op::Push(n)=>{let n=n as u32;w(&mut b,0x52800000|((n&0xffff)<<5));w(&mut b,0x72a00000|((n>>16)<<5));w(&mut b,0xb81f0fe0);depth+=1;},
+            Op::Load(i)=>{w(&mut b,0xb9400120|((i as u32)<<10));w(&mut b,0xb81f0fe0);depth+=1;},
+            Op::Store(i)=>{depth=depth.checked_sub(1).ok_or("native stack")?;w(&mut b,0xb84107e0);w(&mut b,0xb9000120|((i as u32)<<10));},
+            Op::Neg=>{if depth<1{return Err("native stack".into());}w(&mut b,0xb84107e0);w(&mut b,0x4b0003e0);w(&mut b,0xb81f0fe0);},
+            Op::Add|Op::Sub|Op::Mul=>{if depth<2{return Err("native stack".into());}depth-=1;w(&mut b,0xb84107e1);w(&mut b,0xb84107e0);w(&mut b,match op{Op::Add=>0x0b010000,Op::Sub=>0x4b010000,_=>0x1b017c00});w(&mut b,0xb81f0fe0);},
+            Op::Ret=>{if depth!=1{return Err("native return stack".into());}w(&mut b,0xb84107e0);w(&mut b,0x910003ff|(frame<<10));w(&mut b,0xd65f03c0);return Ok(b);}
+        }if depth>256{return Err("native stack limit".into());}}Err("missing return".into())
+    }
+}

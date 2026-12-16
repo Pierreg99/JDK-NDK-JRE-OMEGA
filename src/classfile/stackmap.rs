@@ -1,13 +1,14 @@
 //! Decode category-one StackMapTable types for comparison with inferred frames.
 use super::*;
+use super::Arg;
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]pub(super) enum Type{Top,Int,Ref,Uninit(usize),UninitThis}
 pub(super) struct Frame{pub pc:usize,pub locals:Vec<Type>,pub stack:Vec<Type>}
 fn ty(r:&mut Reader<'_>,cp:&[Cp],code:&[u8])->Result<Type>{
     match r.u1()?{0=>Ok(Type::Top),1=>Ok(Type::Int),5=>Ok(Type::Ref),6=>Ok(Type::UninitThis),7=>{class(cp,r.u2()?)?;Ok(Type::Ref)},8=>{let i=r.u2()? as usize;if code.get(i)!=Some(&0xbb){return Err("invalid uninitialized offset".into());}Ok(Type::Uninit(i))},_=>Err("unsupported verification type".into())}
 }
-pub(super) fn check(data:&[u8],cp:&[Cp],code:&[u8],args:usize,locals:usize,max:usize,ctor:bool)->Result<Vec<Frame>>{
+pub(super) fn check(data:&[u8],cp:&[Cp],code:&[u8],args:&[Arg],locals:usize,max:usize,ctor:bool)->Result<Vec<Frame>>{
     let mut r=Reader::new(data);let count=r.u2()? as usize;if count>code.len(){return Err("frame count limit".into());}
-    let mut l=vec![Type::Int;args];if ctor{l=vec![Type::UninitThis];}
+    let mut l=args.iter().map(|a|if *a==Arg::Int{Type::Int}else{Type::Ref}).collect::<Vec<_>>();if ctor{l=vec![Type::UninitThis];}
     let mut prev=-1i64;let mut frames=Vec::new();
     for _ in 0..count{let t=r.u1()?;let mut s=Vec::new();let d=match t{
         0..=63=>t as usize,

@@ -60,7 +60,11 @@ fn command(args: &[String]) -> Result<()> {
         [cmd,name,api] if cmd=="android-target"=>{println!("{}",android::target(name,api.parse().map_err(|_|"invalid API")?)?);Ok(())}
         [cmd,input] if cmd=="class-verify"=>{classfile::verify_extended(&read_bounded(input,262144)?)?;println!("verified restricted class");Ok(())}
         [cmd,abi,input,output] if cmd=="android-object"||cmd=="jni-object"=>write_new(output,&elf::emit_android(&read_bounded(input,omega_toolchain::MAX_CODE)?,abi,cmd=="jni-object")?),
-        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf> | c-run <file.c> <int> | native-aarch64 <file.obc> <new.bin> | elf-link-many <new.elf> <objects...> | c-native-x86_64 <file.c> <new.o> | android-target <abi> <api> | class-verify <file.class> | android-object <abi> <file.obc> <new.o> | jni-object <abi> <file.obc> <new.o>".into()),
+        [cmd,input,output] if cmd=="c-native-aarch64"||cmd=="c-raw-aarch64"=>{
+            let src=read_bounded(input,16384)?;let p=c_runtime::compile(std::str::from_utf8(&src).map_err(|e|e.to_string())?)?;
+            let b=if cmd=="c-native-aarch64"{elf::emit_c_arm64(&p)?}else{p.emit_aarch64()?};write_new(output,&b)
+        }
+        _ => Err("usage: omega-toolchain compile <source> <new.obc> | run <file.obc> | native-x86_64 <file.obc> <new.bin> | class-emit <file.obc> <ClassName> <new.class> | class-import <file.class> <new.obc> | elf-x86_64 <file.obc> <new.o> | c-compile <file.c> <new.obc> | class-run <file.class> | elf-entry <new.o> | elf-link <entry.o> <value.o> <new.elf> | c-run <file.c> <int> | native-aarch64 <file.obc> <new.bin> | elf-link-many <new.elf> <objects...> | c-native-x86_64 <file.c> <new.o> | android-target <abi> <api> | class-verify <file.class> | android-object <abi> <file.obc> <new.o> | jni-object <abi> <file.obc> <new.o> | c-native-aarch64 <file.c> <new.o> | c-raw-aarch64 <file.c> <new.bin>".into()),
     }
 }
 fn main() {

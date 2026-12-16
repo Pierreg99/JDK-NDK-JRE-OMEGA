@@ -19,6 +19,7 @@ impl Heap{
     }
     fn slot(&self,i:usize)->Result<&Slot>{self.slots.get(i).and_then(Option::as_ref).ok_or_else(||"invalid object handle".into())}
     fn slot_mut(&mut self,i:usize)->Result<&mut Slot>{self.slots.get_mut(i).and_then(Option::as_mut).ok_or_else(||"invalid object handle".into())}
+    pub fn is_owner(&self,i:usize)->bool{self.slot(i).map(|s|s.initialized&&s.kind==Kind::Owner).unwrap_or(false)}
     pub fn initialized(&self,i:usize)->bool{self.slot(i).map(|s|s.initialized).unwrap_or(false)}
     pub fn init(&mut self,i:usize,kind:Kind)->Result<()>{let s=self.slot_mut(i)?;if s.kind!=kind||s.initialized{return Err("invalid constructor receiver".into());}s.initialized=true;Ok(())}
     pub fn get(&self,i:usize,f:usize)->Result<i32>{let s=self.slot(i)?;if !s.initialized||s.kind!=Kind::Owner{return Err("invalid field receiver".into());}match s.fields.get(f){Some(Field::Int(n))=>Ok(*n),_=>Err("integer field mismatch".into())}}

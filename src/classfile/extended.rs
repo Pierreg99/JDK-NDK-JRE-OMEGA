@@ -7,11 +7,18 @@ use crate::heap::{Heap,Kind,FieldKind};
 enum Ins { Push(i32), Load(usize), Store(usize), Inc(usize,i32), Math(u8), Neg, Jump(usize), If(u8,usize), Call(usize), Ret, New(bool), Dup, Init(bool), Get(usize), Put(usize), GetRef(usize), PutRef(usize), ALoad(usize), AStore(usize), Null, IfNull(bool,usize), Pop }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Val { Int(i32), Ref(usize), Null }
-struct Method { name:String, desc:String, args:usize, max:usize, locals:usize, code:Vec<u8>, frames:Vec<stackmap::Frame> }
+#[derive(Clone,Copy,Debug,PartialEq,Eq)] enum Arg{Int,Object,Owner}
+#[derive(Clone,Copy)] struct Handler{start:usize,end:usize,target:usize}
+struct Method { name:String, desc:String, args:Vec<Arg>, max:usize, locals:usize, code:Vec<u8>, frames:Vec<stackmap::Frame>, handlers:Vec<Handler> }
 struct Program { methods:Vec<Method>, ins:Vec<Vec<(usize,Ins)>>, entry:usize, fields:Vec<FieldKind> }
-fn args(desc:&str)->Result<usize>{
-    let s=desc.strip_prefix('(').and_then(|s|s.strip_suffix(")I")).ok_or("only integer static methods supported")?;
-    if s.len()>8 || !s.bytes().all(|b|b==b'I'){return Err("unsupported method descriptor".into());} Ok(s.len())
+fn args(desc:&str,owner:&str)->Result<Vec<Arg>>{
+    let mut s=desc.strip_prefix('(').and_then(|s|s.strip_suffix(")I")).ok_or("only int return supported")?;
+    let mut a=Vec::new();while !s.is_empty(){if a.len()>=8{return Err("argument limit".into());}
+        if let Some(t)=s.strip_prefix('I'){a.push(Arg::Int);s=t;}
+        else if let Some(t)=s.strip_prefix('L'){let (name,rest)=t.split_once(';').ok_or("bad descriptor")?;
+            a.push(if name=="java/lang/Object"{Arg::Object}else if name==owner{Arg::Owner}else{return Err("unsupported reference argument".into());});s=rest;}
+        else{return Err("unsupported method descriptor".into());}
+    }Ok(a)
 }
 fn method_ref<'a>(cp:&'a [Cp],i:u16)->Result<(&'a str,&'a str,&'a str)>{
     if let Cp::Method(c,p)=entry(cp,i)? {
@@ -39,7 +46,7 @@ fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method], fields:&[(String,F
             0x36=>Ins::Store(r.u1()? as usize),0x3b..=0x3e=>Ins::Store((tag-0x3b) as usize),
             0x3a=>Ins::AStore(r.u1()? as usize),0x4b..=0x4e=>Ins::AStore((tag-0x4b) as usize),
             0x57=>Ins::Pop,0x59=>Ins::Dup,
-            0x60|0x64|0x68=>Ins::Math(tag),0x74=>Ins::Neg,
+            0x60|0x64|0x68|0x6c=>Ins::Math(tag),0x74=>Ins::Neg,
             0x84=>Ins::Inc(r.u1()? as usize,r.u1()? as i8 as i32),
             0x99..=0xa4=>Ins::If(tag,target(&mut r)?),0xa7=>Ins::Jump(target(&mut r)?),
             0xc6|0xc7=>Ins::IfNull(tag==0xc6,target(&mut r)?),
@@ -72,6 +79,10 @@ fn decode(m:&Method, cp:&[Cp], owner:&str, methods:&[Method], fields:&[(String,F
             if out.binary_search_by_key(&t,|x|x.0).is_err(){return Err("branch into instruction operand".into());}
         }
     }
+    for h in &m.handlers{
+        if h.start>=h.end || h.end>m.code.len() || [h.start,h.target].iter().any(|t|out.binary_search_by_key(t,|x|x.0).is_err()) ||
+            (h.end!=m.code.len()&&out.binary_search_by_key(&h.end,|x|x.0).is_err()){return Err("invalid exception range".into());}
+    }
     for t in &m.frames {if out.binary_search_by_key(&t.pc,|x|x.0).is_err(){return Err("stackmap frame inside instruction".into());}}
     Ok(out)
 }
@@ -95,26 +106,30 @@ fn parse(data:&[u8])->Result<Program>{
     for _ in 0..count {
         let flags=r.u2()?;let name=utf(&cp,r.u2()?)?;let desc=utf(&cp,r.u2()?)?;
         let is_ctor=name=="<init>";
-        let argc=if is_ctor {if ctor||flags!=1||desc!="()V"{return Err("unsupported constructor".into());}ctor=true;0}
-            else {if flags!=9 && flags!=10 && flags!=8 && flags!=12{return Err("unsupported static flags".into());}args(desc)?};
+        let argc=if is_ctor {if ctor||flags!=1||desc!="()V"{return Err("unsupported constructor".into());}ctor=true;Vec::new()}
+            else {if flags!=9 && flags!=10 && flags!=8 && flags!=12{return Err("unsupported static flags".into());}args(desc,owner)?};
         if methods.iter().any(|m|m.name==name&&m.desc==desc){return Err("duplicate method".into());}
         let mut found=false;
         for _ in 0..r.u2()? {
             let attr=utf(&cp,r.u2()?)?;let n=r.u4()? as usize;let bytes=r.take(n)?;
             if attr!="Code"{continue;} if found{return Err("duplicate Code".into());}found=true;
             let mut c=Reader::new(bytes);let max=c.u2()? as usize;let locals=c.u2()? as usize;let len=c.u4()? as usize;
-            if max>256||locals>256||locals<argc||len==0||len>8192{return Err("frame/code limit".into());}
+            if max>256||locals>256||locals<argc.len()||len==0||len>8192{return Err("frame/code limit".into());}
             let code=c.take(len)?;
-            if c.u2()?!=0{return Err("exception handlers unsupported".into());}
+            let count=c.u2()?;if count>32||is_ctor&&count!=0{return Err("handler limit".into());}
+            let mut handlers=Vec::new();for _ in 0..count{let start=c.u2()? as usize;let end=c.u2()? as usize;let target=c.u2()? as usize;let catch=c.u2()?;
+                if catch==0||class(&cp,catch)?!="java/lang/ArithmeticException"{return Err("only ArithmeticException handlers supported".into());}
+                handlers.push(Handler{start,end,target});
+            }
             let mut frames=Vec::new();let mut seen=false;
             for _ in 0..c.u2()? {let n=utf(&cp,c.u2()?)?;let len=c.u4()? as usize;let data=c.take(len)?;
-                if n=="StackMapTable"{if seen{return Err("duplicate StackMapTable".into());}seen=true;frames=stackmap::check(data,&cp,code,if is_ctor{1}else{argc},locals,max,is_ctor)?;}
+                if n=="StackMapTable"{if seen{return Err("duplicate StackMapTable".into());}seen=true;frames=stackmap::check(data,&cp,code,&argc,locals,max,is_ctor)?;}
             }
             if !c.done(){return Err("trailing Code bytes".into());}
             if is_ctor {
                 if max!=1||locals!=1||len!=5||code[0]!=0x2a||code[1]!=0xb7||code[4]!=0xb1||
                     method_ref(&cp,u16::from_be_bytes([code[2],code[3]]))?!=("java/lang/Object","<init>","()V"){return Err("unsupported constructor body".into());}
-            } else {methods.push(Method{name:name.into(),desc:desc.into(),args:argc,max,locals,code:code.to_vec(),frames});}
+            } else {methods.push(Method{name:name.into(),desc:desc.into(),args:argc,max,locals,code:code.to_vec(),frames,handlers});}
         }
         if !found{return Err("missing Code".into());}
     }
@@ -130,15 +145,15 @@ fn reference(v:Val,heap:&Heap)->Result<Val>{
     match v {Val::Null=>Ok(v),Val::Ref(i) if heap.initialized(i)=>Ok(v),_=>Err("expected initialized reference".into())}
 }
 fn compare(tag:u8,a:i32,b:i32)->bool{match tag{0=>a==b,1=>a!=b,2=>a<b,3=>a>=b,4=>a>b,5=>a<=b,_=>false}}
-fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Heap,depth:usize,callers:&mut Vec<Vec<usize>>)->Result<i32>{
+fn run(p:&Program,index:usize,argv:Vec<Val>,fuel:&mut u32,heap:&mut Heap,depth:usize,callers:&mut Vec<Vec<usize>>)->Result<i32>{
     if depth>=32{return Err("call depth limit".into());}
     let m=&p.methods[index];let ins=&p.ins[index];
-    if argv.len()!=m.args{return Err("argument count".into());}
-    let mut locals=vec![None;m.locals];for (i,n) in argv.into_iter().enumerate(){locals[i]=Some(Val::Int(n));}
+    if argv.len()!=m.args.len(){return Err("argument count".into());}
+    let mut locals=vec![None;m.locals];for (i,n) in argv.into_iter().enumerate(){locals[i]=Some(n);}
     let mut s=Vec::new();let mut ip=0usize;
     loop {
         *fuel=fuel.checked_sub(1).ok_or("instruction budget exceeded")?;
-        let (_,op)=*ins.get(ip).ok_or("fell off method")?;ip+=1;
+        let (pc,op)=*ins.get(ip).ok_or("fell off method")?;ip+=1;
         let mut jump=None;
         match op {
             Ins::Push(n)=>s.push(Val::Int(n)),Ins::Null=>s.push(Val::Null),
@@ -147,12 +162,18 @@ fn run(p:&Program,index:usize,argv:Vec<i32>,fuel:&mut u32,heap:&mut Heap,depth:u
             Ins::ALoad(i)=>s.push(reference(locals[i].ok_or("uninitialized local")?,heap)?),
             Ins::AStore(i)=>locals[i]=Some(reference(pop(&mut s)?,heap)?),
             Ins::Inc(i,n)=>locals[i]=Some(Val::Int(int(locals[i].ok_or("uninitialized local")?)?.wrapping_add(n))),
-            Ins::Math(tag)=>{let b=int(pop(&mut s)?)?;let a=int(pop(&mut s)?)?;s.push(Val::Int(match tag{0x60=>a.wrapping_add(b),0x64=>a.wrapping_sub(b),_=>a.wrapping_mul(b)}));}
+            Ins::Math(tag)=>{let b=int(pop(&mut s)?)?;let a=int(pop(&mut s)?)?;
+                if tag==0x6c&&b==0{
+                    let h=m.handlers.iter().find(|h|h.start<=pc&&pc<h.end).ok_or("uncaught ArithmeticException")?;
+                    s.clear();let mut live=roots(&locals,&s);live.extend(callers.iter().flatten().copied());if heap.live()>=768{heap.collect(&live);}
+                    let id=heap.allocate(Kind::Object,0)?;heap.init(id,Kind::Object)?;s.push(Val::Ref(id));jump=Some(h.target);
+                }else{s.push(Val::Int(match tag{0x60=>a.wrapping_add(b),0x64=>a.wrapping_sub(b),0x6c=>a.wrapping_div(b),_=>a.wrapping_mul(b)}));}
+            }
             Ins::Neg=>{let n=int(pop(&mut s)?)?;s.push(Val::Int(n.wrapping_neg()));}
             Ins::Jump(t)=>jump=Some(t),
             Ins::If(tag,t)=>{let b=int(pop(&mut s)?)?;let yes=if tag<=0x9e{compare(tag-0x99,b,0)}else{compare(tag-0x9f,int(pop(&mut s)?)?,b)};if yes{jump=Some(t);}}
             Ins::IfNull(is_null,t)=>{let v=reference(pop(&mut s)?,heap)?;if (v==Val::Null)==is_null{jump=Some(t);}}
-            Ins::Call(i)=>{let mut a=Vec::new();for _ in 0..p.methods[i].args{a.push(int(pop(&mut s)?)?);}a.reverse();callers.push(roots(&locals,&s));let result=run(p,i,a,fuel,heap,depth+1,callers);callers.pop();s.push(Val::Int(result?));}
+            Ins::Call(i)=>{let mut a=Vec::new();for arg in p.methods[i].args.iter().rev(){let v=pop(&mut s)?;match arg{Arg::Int=>{int(v)?;},Arg::Object=>{reference(v,heap)?;},Arg::Owner=>{reference(v,heap)?;if let Val::Ref(h)=v{if !heap.is_owner(h){return Err("reference argument not assignable".into());}}}}a.push(v);}a.reverse();callers.push(roots(&locals,&s));let result=run(p,i,a,fuel,heap,depth+1,callers);callers.pop();s.push(Val::Int(result?));}
             Ins::New(own)=>{
                 // All suspended frames contribute roots, including uninitialized handles.
                 if heap.live()>=768 {

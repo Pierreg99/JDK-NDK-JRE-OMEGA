@@ -17,4 +17,13 @@ def main():
             cmd("clang","-arch","arm64","probe.c","function.s","-o",f"native{i}",cwd=d)
             assert cmd(d/f"native{i}",cwd=d)==ref
             print(f"PASS native ARM64 case {i}: {ref}",flush=True)
+        (d/"input.c").write_text("int omega_value(int input){int v_x=input*2;return v_x+2;}")
+        (d/"cprobe.c").write_text('#include <stdio.h>\n#include <stdlib.h>\nextern int omega_value(int);\nint main(int argc,char**argv){if(argc!=2)return 1;printf("%d\\n",omega_value(atoi(argv[1])));return 0;}')
+        cmd(omega,"c-raw-aarch64","input.c","locals.bin",cwd=d)
+        data=(d/"locals.bin").read_bytes()
+        (d/"locals.s").write_text(".text\n.p2align 2\n.globl _omega_value\n_omega_value:\n"+"".join(f".long 0x{w[0]:08x}\n" for w in struct.iter_unpack("<I",data)))
+        cmd("clang","-arch","arm64","cprobe.c","locals.s","-o","locals",cwd=d)
+        for n in ["20","-10","0"]:
+            assert cmd(d/"locals",n,cwd=d)==cmd(omega,"c-run","input.c",n,cwd=d)
+            print(f"PASS native ARM64 C locals input {n}",flush=True)
 if __name__=="__main__":main()

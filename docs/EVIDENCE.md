@@ -15,3 +15,6 @@ Run 49442424687 at 689ca1585f3fb7dada5291780b674426bd1ffb2f: 18 Rust tests per h
 
 ## Wave 05 verified
 Run 49443259599 at 897a8a9b8152633c21f93603c6c1c4cd151c69eb: 22 Rust tests per host, 21 Linux differential groups, six actual ARM64 native cases. All jobs passed. Wave 06 authored, new CI pending; see WAVE-06.md.
+
+## Wave 06 verified
+Run 49445246296 at 37b4c868f0c0af1a0b29e356b6396724b517d96f: 24 Rust tests per host, 26 Linux groups and six ARM64 native cases from actual logs. Wave 07 CI pending; see WAVE-07.md.
